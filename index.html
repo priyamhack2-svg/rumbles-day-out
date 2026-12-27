@@ -3,41 +3,67 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Coloring Book Companion Gallery</title>
+  <title>Color Inspiration Gallery - Rumble's Day Out</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600&display=swap" rel="stylesheet" />
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
       margin: 0;
-      padding: 24px;
+      padding: clamp(16px, 4vw, 36px);
       background: #faf9f6;
       color: #1d1d1f;
     }
     main {
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
+    header {
+      text-align: center;
+      margin-bottom: clamp(20px, 4vw, 32px);
     }
-    p {
+    h1 {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-weight: 700;
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: 0.3px;
+      color: #ff6b35;
+    }
+    .subtitle {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-weight: 500;
       margin: 0;
-      color: #555;
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      color: #4a5568;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+      gap: clamp(12px, 2.5vw, 20px);
     }
     figure {
       margin: 0;
       background: #fff;
-      border-radius: 12px;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    img {
+    figure:hover,
+    figure:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      outline: 2px solid #ff6b35;
+      outline-offset: 2px;
+    }
+    figure img {
       width: 100%;
       height: auto;
       display: block;
@@ -45,13 +71,81 @@
     figcaption {
       padding: 10px 12px;
       font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      color: #2d3748;
+    }
+
+    /* Image viewer (lightbox) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 20, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 32px);
+      z-index: 1000;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: clamp(12px, 3vw, 24px);
+      right: clamp(12px, 3vw, 24px);
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: #fff;
+      color: #1d1d1f;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .lightbox-close:hover {
+      background: #ff6b35;
+      color: #fff;
+      transform: scale(1.06);
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      figure {
+        border-radius: 12px;
+      }
+      figcaption {
+        padding: 8px 6px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Color Inspiration Gallery</h1>
-    <p>Optional color references—color your pages any way you like.</p>
+    <header>
+      <h1>Color Inspiration Gallery - Rumble's Day Out</h1>
+      <p class="subtitle">Optional color references—color your pages any way you like.</p>
+    </header>
     <div class="grid">
       <figure>
         <img src="Images/01.png" alt="Colored reference for page 01" loading="lazy" />
@@ -131,5 +225,54 @@
       </figure>
     </div>
   </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    document.querySelectorAll(".grid figure").forEach((card) => {
+      const img = card.querySelector("img");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `View ${img.alt}`);
+
+      const openViewer = () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      };
+
+      card.addEventListener("click", openViewer);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openViewer();
+        }
+      });
+    });
+
+    const closeViewer = () => {
+      lightbox.classList.remove("open");
+      lightboxImg.src = "";
+      document.body.style.overflow = "";
+    };
+
+    lightboxClose.addEventListener("click", closeViewer);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeViewer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) {
+        closeViewer();
+      }
+    });
+  </script>
 </body>
 </html>
